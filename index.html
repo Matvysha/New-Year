@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ночь, когда зажглись огни — Интерактивная открытка</title>
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифт Inter и рукописный Caveat для тёплых акцентов -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            night: '#0B1021',
+            nightLight: '#151D3B',
+            amberGlow: '#FFB86C',
+            coralPink: '#FF6B8B',
+            creamText: '#FFF8F0',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Базовые стили и защита от горизонтального скролла */
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: #0B1021;
+      color: #FFF8F0;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* Тёплое янтарное и коралловое свечение */
+    .glow-amber {
+      box-shadow: 0 0 25px rgba(255, 184, 108, 0.35), 0 0 60px rgba(255, 107, 139, 0.15);
+    }
+    .glow-coral {
+      box-shadow: 0 0 25px rgba(255, 107, 139, 0.45);
+    }
+    .text-glow {
+      text-shadow: 0 0 18px rgba(255, 184, 108, 0.55);
+    }
+
+    /* Анимации сцен */
+    .scene {
+      display: none;
+      opacity: 0;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      transform: translateY(12px);
+    }
+    .scene.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Покачивание чиби-персонажа */
+    @keyframes chibiBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(1.2deg); }
+    }
+    .chibi-float {
+      animation: chibiBob 3.2s ease-in-out infinite;
+    }
+
+    /* Подпрыгивание чиби-персонажа при тапе */
+    @keyframes chibiJump {
+      0% { transform: translateY(0) scale(1, 1); }
+      30% { transform: translateY(-18px) scale(0.95, 1.06); }
+      65% { transform: translateY(2px) scale(1.04, 0.96); }
+      100% { transform: translateY(0) scale(1, 1); }
+    }
+    .chibi-jump-anim {
+      animation: chibiJump 0.48s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Взмах свободной рукой чибика */
+    @keyframes chibiWaveHand {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-16deg); }
+      50% { transform: rotate(8deg); }
+      75% { transform: rotate(-12deg); }
+    }
+    .chibi-wave-arm {
+      transform-origin: 76px 158px;
+      animation: chibiWaveHand 2.6s ease-in-out infinite;
+    }
+
+    /* Лёгкое переминание ног в гэта */
+    @keyframes chibiFootTap {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-3deg) translateY(-1px); }
+    }
+    .chibi-foot-right {
+      transform-origin: 128px 256px;
+      animation: chibiFootTap 2.8s ease-in-out infinite;
+    }
+
+    /* Всплывающие сердечки вокруг чибика */
+    @keyframes floatHearts {
+      0%, 100% { transform: translateY(0) scale(0.9); opacity: 0.75; }
+      50% { transform: translateY(-7px) scale(1.1); opacity: 1; }
+    }
+    .chibi-hearts-anim {
+      animation: floatHearts 2s ease-in-out infinite;
+    }
+
+    /* Моргание глаз персонажа */
+    @keyframes chibiBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    .chibi-eye {
+      transform-origin: center;
+      animation: chibiBlink 4.2s infinite;
+    }
+
+    /* Мерцание бенгальского огня */
+    @keyframes sparkFlicker {
+      0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+      50% { transform: scale(1.25) rotate(22deg); opacity: 0.85; }
+    }
+    .sparkler-star {
+      transform-origin: center;
+      animation: sparkFlicker 0.35s ease-in-out infinite;
+    }
+    .sparkler-boost {
+      animation-duration: 0.14s !important;
+      filter: drop-shadow(0 0 8px #FFB86C) drop-shadow(0 0 14px #FF6B8B);
+    }
+
+    /* Светлячки-воспоминания */
+    @keyframes fireflyFloat {
+      0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.75; }
+      33% { transform: translate(6px, -8px) scale(1.18); opacity: 1; }
+      66% { transform: translate(-5px, -4px) scale(0.92); opacity: 0.85; }
+    }
+    .firefly-btn {
+      animation: fireflyFloat 3.6s ease-in-out infinite;
+      box-shadow: 0 0 14px #FFB86C, 0 0 28px #FF6B8B;
+    }
+
+    /* Тряска ящика Омикудзи */
+    @keyframes shakeBox {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(-10deg) translateY(-3px); }
+      40% { transform: rotate(10deg) translateY(-4px); }
+      60% { transform: rotate(-8deg) translateY(-2px); }
+      80% { transform: rotate(8deg) translateY(-3px); }
+    }
+    .shake-anim {
+      animation: shakeBox 0.55s ease-in-out;
+    }
+
+    /* Пульсация входящего звонка */
+    @keyframes ringPulse {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      70% { transform: scale(1.45); opacity: 0; }
+      100% { transform: scale(1.45); opacity: 0; }
+    }
+    .ring-wave {
+      animation: ringPulse 2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    .ring-wave-delay {
+      animation: ringPulse 2s cubic-bezier(0.24, 0, 0.38, 1) 0.7s infinite;
+    }
+
+    /* Анимация капсулы Гача */
+    @keyframes bounceCapsule {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      30% { transform: translateY(-16px) rotate(-12deg); }
+      60% { transform: translateY(-6px) rotate(10deg); }
+    }
+    .capsule-spin {
+      animation: bounceCapsule 0.75s ease-in-out;
+    }
+
+    /* Стилизация скроллбара */
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B1021;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 184, 108, 0.3);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-night text-creamText relative selection:bg-coralPink selection:text-white">
+
+<!-- Фоновый Canvas для парящих фонариков, искр загрузки и фейерверков -->
+<canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+<!-- Скрытый HTML5 Audio для кастомного MP3 трека с плавным fade-in -->
+<audio id="customMusicPlayer" loop preload="auto"></audio>
+
+<!-- ===================================================================== -->
+<!-- ИНТЕРАКТИВНЫЙ ЭКРАН ЗАГРУЗКИ (PRELOADER) С ПОЛНОРОСТОВЫМ ЧИБИКОМ      -->
+<!-- ===================================================================== -->
+<div id="preloaderScreen" onclick="handlePreloaderTap(event)"
+     class="fixed inset-0 z-50 bg-night/95 backdrop-blur-md flex flex-col items-center justify-between px-4 py-6 sm:py-8 text-center transition-opacity duration-700 cursor-pointer overflow-y-auto">
+
+  <!-- Верхний бейдж и кнопка тестовой загрузки своего MP3 -->
+  <div class="w-full max-w-lg flex items-center justify-between gap-2 z-10 shrink-0" onclick="event.stopPropagation()">
+      <span class="px-3 py-1 rounded-full bg-amberGlow/10 border border-amberGlow/30 text-[11px] font-medium text-amberGlow">
+        ✨ Подготовка сюрприза
+      </span>
+    <label class="cursor-pointer px-3 py-1 rounded-full bg-nightLight/90 hover:bg-nightLight border border-creamText/20 text-[11px] text-creamText/80 flex items-center gap-1.5 transition active:scale-95" title="Выбрать MP3 трек с устройства для проверки">
+      <span>🎵 Свой трек</span>
+      <input type="file" accept="audio/*" class="hidden" onchange="handleLocalMusicUpload(event)" />
+    </label>
+  </div>
+
+  <!-- Центральная композиция: слева карточка загрузки и диалог, справа стоит чибик в полный рост -->
+  <div class="my-auto w-full max-w-lg flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 relative z-10 py-2">
+
+    <!-- Левая колонка: Облачко реплики + Карточка прогресса -->
+    <div class="flex-1 w-full max-w-xs sm:max-w-none flex flex-col items-center sm:items-end space-y-3 order-2 sm:order-1">
+      <!-- Облачко реплики персонажа со стрелкой в сторону чибика -->
+      <div id="preloaderBubble"
+           class="w-full px-4 py-3 rounded-2xl bg-nightLight/95 border border-amberGlow/45 text-xs sm:text-sm text-creamText font-medium shadow-lg relative transition-transform duration-200 text-left">
+        <span id="preloaderBubbleText">Привет! Тапай по мне или по экрану, чтобы быстрее зажечь огни фестиваля! ✨</span>
+        <!-- Стрелка вправо на десктопе -->
+        <div class="hidden sm:block w-3 h-3 bg-nightLight border-r border-t border-amberGlow/45 rotate-45 absolute top-1/2 -right-1.5 -translate-y-1/2"></div>
+        <!-- Стрелка вверх на мобильных -->
+        <div class="sm:hidden w-3 h-3 bg-nightLight border-l border-t border-amberGlow/45 rotate-45 absolute -top-1.5 left-1/2 -translate-x-1/2"></div>
+      </div>
+
+      <!-- Карточка прогресс-бара, стоящая рядом с персонажем -->
+      <div class="w-full bg-nightLight/85 border border-amberGlow/25 rounded-2xl p-3.5 sm:p-4 space-y-2.5 text-left shadow-xl">
+        <div class="flex items-center justify-between text-xs">
+            <span id="preloaderStatusText" class="text-creamText/90 font-medium truncate pr-2">
+              Разжигаю бенгальские огни...
+            </span>
+          <span id="preloaderPercentText" class="text-amberGlow font-bold font-mono shrink-0">0%</span>
+        </div>
+
+        <!-- Шкала прогресса -->
+        <div class="w-full h-3 bg-night rounded-full p-0.5 border border-amberGlow/25 overflow-hidden">
+          <div id="preloaderProgressBar"
+               class="h-full rounded-full bg-gradient-to-r from-amberGlow via-coralPink to-amberGlow transition-all duration-200 shadow-[0_0_12px_#FFB86C]"
+               style="width: 0%;"></div>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-amberGlow/80 font-medium pt-0.5">
+          <span>Искр подброшено: <strong id="preloaderTapCounter" class="text-amberGlow">0</strong> ✨</span>
+          <span class="text-creamText/50">Тапай для ускорения</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Правая колонка: Полноростовой чиби-персонаж в юкате и гэта с бенгальским огнём -->
+    <div id="preloaderChibiWrapper" class="chibi-float shrink-0 w-40 h-56 sm:w-44 sm:h-64 flex items-end justify-center order-1 sm:order-2">
+      <div id="preloaderChibiHost" class="w-full h-full"></div>
+    </div>
+  </div>
+
+  <!-- Нижняя зона: Подсказка или кнопка входа на фестиваль -->
+  <div class="w-full max-w-md space-y-2 z-10 shrink-0">
+    <div id="preloaderHintBox" class="pt-1">
+      <p class="text-[11px] text-creamText/55 animate-pulse">
+        Нажимай в любое место экрана, чтобы чибик подпрыгнул и ускорил загрузку 🎇
+      </p>
+    </div>
+
+    <button id="enterFestivalBtn" onclick="enterFestival(event)"
+            class="hidden w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amberGlow to-coralPink text-night font-bold text-base sm:text-lg glow-amber animate-bounce active:scale-[0.98] transition items-center justify-center gap-2">
+      <span>Войти на фестиваль ✨</span>
+    </button>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ПОЛНОРОСТОВОЙ ЧИБИ-КОМПАНЬОН В ПРАВОМ НИЖНЕМ УГЛУ НА ВСЕХ СЦЕНАХ      -->
+<!-- ===================================================================== -->
+<div id="chibiGuideWidget"
+     class="hidden fixed bottom-2 right-2 sm:bottom-4 sm:right-4 z-40 pointer-events-none flex items-end justify-end gap-1.5 sm:gap-2.5 max-w-[95vw]">
+
+  <!-- Облачко речи рядом с головой чибика -->
+  <div id="guideBubbleBox" onclick="toggleGuideBubble()"
+       class="pointer-events-auto mb-14 sm:mb-20 bg-nightLight/95 backdrop-blur-md border border-amberGlow/45 rounded-2xl rounded-br-sm px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-2xl max-w-[195px] sm:max-w-[235px] cursor-pointer transition-all duration-300 relative">
+    <div class="flex items-center justify-between gap-2 mb-0.5">
+      <span id="guideNameTag" class="text-[10px] font-bold uppercase tracking-wider text-amberGlow">Гид</span>
+      <span id="guideToggleHint" class="text-[9px] text-creamText/45">свернуть</span>
+    </div>
+    <p id="guideText" class="text-[11px] sm:text-xs text-creamText/95 leading-snug">
+      Потыкай по небу, я там салют заготовил! ✨
+    </p>
+    <!-- Хвостик облачка в сторону головы персонажа -->
+    <div class="w-2.5 h-2.5 bg-nightLight border-r border-b border-amberGlow/45 -rotate-45 absolute bottom-2.5 -right-1.5"></div>
+  </div>
+
+  <!-- Стоящий в полный рост чиби-персонаж в юкате и гэта (компактный на телефоне, 155px на десктопе) -->
+  <button onclick="pokeGuideChibi()" aria-label="Поговорить с чиби-персонажем"
+          class="pointer-events-auto shrink-0 w-[86px] h-[126px] sm:w-[112px] sm:h-[164px] bg-transparent border-0 p-0 focus:outline-none cursor-pointer relative flex items-end justify-center group">
+    <div id="guideChibiHost" class="chibi-float w-full h-full transition-transform duration-200 group-hover:scale-105"></div>
+  </button>
+</div>
+
+<!-- Верхняя панель навигации и прогресса -->
+<header class="fixed top-0 left-0 right-0 z-30 bg-night/80 backdrop-blur-md border-b border-amberGlow/15 px-4 py-3">
+  <div class="max-w-md mx-auto flex items-center justify-between gap-3">
+    <!-- Индикатор сцены и прогресс-бар -->
+    <div class="flex-1">
+      <div class="flex items-center justify-between text-xs text-creamText/75 mb-1.5">
+        <span id="sceneTitleLabel" class="font-medium tracking-wide text-amberGlow">Глава I · Огни фестиваля</span>
+        <span id="stepCounter">1 / 5</span>
+      </div>
+      <div class="w-full h-1.5 bg-nightLight rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-gradient-to-r from-amberGlow to-coralPink rounded-full transition-all duration-500" style="width: 20%;"></div>
+      </div>
+    </div>
+
+    <!-- Счётчик собранных светлячков -->
+    <button onclick="openMemoriesHub()" class="flex items-center gap-1.5 bg-nightLight/90 border border-amberGlow/30 px-3 py-1.5 rounded-full text-xs font-semibold text-amberGlow hover:border-amberGlow transition active:scale-95" title="Собранные воспоминания">
+      <span class="inline-block w-2.5 h-2.5 rounded-full bg-amberGlow shadow-[0_0_8px_#FFB86C]"></span>
+      <span id="fireflyCounter">0 / 4</span>
+    </button>
+
+    <!-- Кнопка фоновой музыки (плавный fade-in / fade-out) -->
+    <button id="audioToggleBtn" onclick="toggleMusicWithFade()" class="p-2 rounded-full bg-nightLight/90 border border-amberGlow/30 text-creamText/80 hover:text-amberGlow transition active:scale-95" aria-label="Включить или выключить музыку">
+      <svg id="soundOffIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+      </svg>
+      <svg id="soundOnIcon" class="w-4 h-4 hidden text-amberGlow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<!-- Основной контейнер приложения (с нижним отступом, чтобы стоящий чибик не перекрывал кнопки) -->
+<main class="relative z-10 max-w-md mx-auto min-h-screen pt-20 pb-36 sm:pb-40 px-4 flex flex-col justify-center">
+
+  <!-- ===================================================================== -->
+  <!-- ЭКРАН 1: ИНТРО (ВХОД В АТМОСФЕРУ)                                     -->
+  <!-- ===================================================================== -->
+  <section id="scene-1" class="scene active flex-col items-center text-center justify-between min-h-[74vh] py-4 relative">
+    <!-- Декоративная арка фонариков сверху -->
+    <div class="w-full flex justify-around items-center opacity-85 mb-2">
+      <span class="w-3 h-4 rounded-full bg-amberGlow/80 shadow-[0_0_15px_#FFB86C]"></span>
+      <span class="w-3.5 h-5 rounded-full bg-coralPink/80 shadow-[0_0_15px_#FF6B8B] translate-y-2"></span>
+      <span class="w-3 h-4 rounded-full bg-amberGlow/90 shadow-[0_0_15px_#FFB86C] translate-y-3"></span>
+      <span class="w-3.5 h-5 rounded-full bg-coralPink/80 shadow-[0_0_15px_#FF6B8B] translate-y-2"></span>
+      <span class="w-3 h-4 rounded-full bg-amberGlow/80 shadow-[0_0_15px_#FFB86C]"></span>
+    </div>
+
+    <!-- Центральный блок текста -->
+    <div class="my-auto space-y-5 relative px-2">
+      <div id="forGirlBadge" class="inline-block px-3.5 py-1 rounded-full bg-amberGlow/10 border border-amberGlow/30 text-amberGlow text-xs font-medium tracking-wider uppercase">
+        Специально для тебя ✨
+      </div>
+
+      <h1 id="introTitle" class="text-3xl sm:text-4xl font-bold leading-tight text-creamText text-glow">
+        Ночь, когда зажглись огни...
+      </h1>
+
+      <p id="introSubtitle" class="text-sm sm:text-base text-creamText/80 leading-relaxed max-w-xs mx-auto">
+        У меня для тебя кое-что есть. Мелодия уже потихоньку играет — пойдём гулять по ночной ярмарке.
+      </p>
+
+      <!-- Спрятанный светлячок №1 -->
+      <button id="firefly-0" onclick="collectFirefly(0)" aria-label="Поймать светлячка"
+              class="firefly-btn absolute -top-4 right-2 w-7 h-7 rounded-full bg-gradient-to-tr from-amberGlow to-coralPink flex items-center justify-center text-night font-bold text-xs cursor-pointer z-20">
+        ✦
+      </button>
+    </div>
+
+    <!-- Кнопка старта -->
+    <div class="w-full space-y-3 pt-4">
+      <button onclick="startStory()"
+              class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amberGlow to-coralPink text-night font-bold text-base sm:text-lg glow-amber hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <span>Пойти на ярмарку</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+      <p class="text-[11px] text-creamText/50">
+        Совет: ищи маленькие светящиеся огоньки на каждом экране ✨
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ЭКРАН 2: СЦЕНА 1 — ЯРМАРКА И САЛЮТ                                    -->
+  <!-- ===================================================================== -->
+  <section id="scene-2" class="scene flex-col space-y-4 pb-6 relative">
+    <!-- Спрятанный светлячок №2 -->
+    <button id="firefly-1" onclick="collectFirefly(1)" aria-label="Поймать светлячка"
+            class="firefly-btn absolute top-2 right-2 w-7 h-7 rounded-full bg-gradient-to-tr from-amberGlow to-coralPink flex items-center justify-center text-night font-bold text-xs cursor-pointer z-30">
+      ✦
+    </button>
+
+    <!-- Карточка с Видео №1 (Ярмарка и салют) -->
+    <div class="relative w-full aspect-[4/5] rounded-3xl overflow-hidden bg-nightLight border border-amberGlow/30 glow-amber group">
+      <video id="video1Player" class="w-full h-full object-cover hidden" autoplay loop muted playsinline></video>
+
+      <!-- Красивая анимированная аниме-заглушка -->
+      <div id="video1Placeholder" class="w-full h-full relative flex flex-col justify-between p-5 bg-gradient-to-b from-[#0D1430] via-[#191E45] to-[#2B1B3D]">
+        <svg class="absolute inset-0 w-full h-full opacity-90" viewBox="0 0 400 500" fill="none" preserveAspectRatio="xMidYMid slice">
+          <circle cx="310" cy="95" r="32" fill="#FFF8F0" fill-opacity="0.12" />
+          <circle cx="310" cy="95" r="18" fill="#FFB86C" fill-opacity="0.35" />
+          <g stroke="#FF6B8B" stroke-width="2" stroke-linecap="round" opacity="0.85">
+            <line x1="120" y1="110" x2="120" y2="75" />
+            <line x1="120" y1="110" x2="150" y2="90" />
+            <line x1="120" y1="110" x2="145" y2="130" />
+            <line x1="120" y1="110" x2="95" y2="130" />
+            <line x1="120" y1="110" x2="90" y2="90" />
+          </g>
+          <g stroke="#FFB86C" stroke-width="2" stroke-linecap="round" opacity="0.9">
+            <line x1="250" y1="150" x2="250" y2="120" />
+            <line x1="250" y1="150" x2="276" y2="135" />
+            <line x1="250" y1="150" x2="270" y2="175" />
+            <line x1="250" y1="150" x2="230" y2="175" />
+            <line x1="250" y1="150" x2="224" y2="135" />
+          </g>
+          <path d="M-10 40 Q 200 95 410 35" stroke="#FFB86C" stroke-opacity="0.4" stroke-width="1.5" fill="none" />
+          <rect x="65" y="54" width="16" height="22" rx="8" fill="#FFB86C" />
+          <rect x="145" y="68" width="18" height="24" rx="9" fill="#FF6B8B" />
+          <rect x="235" y="66" width="18" height="24" rx="9" fill="#FFB86C" />
+          <rect x="315" y="50" width="16" height="22" rx="8" fill="#FF6B8B" />
+          <path d="M0 410 L90 370 L180 410 Z" fill="#0B1021" />
+          <path d="M210 415 L310 365 L410 415 Z" fill="#0B1021" />
+          <rect x="0" y="405" width="400" height="95" fill="#0B1021" />
+        </svg>
+
+        <div class="relative z-10 flex items-center justify-between gap-2">
+            <span class="px-3 py-1 rounded-full bg-night/70 backdrop-blur-md border border-amberGlow/30 text-[11px] text-amberGlow font-medium">
+              Сцена I · Летний фестиваль
+            </span>
+          <label class="cursor-pointer px-3 py-1.5 rounded-full bg-night/80 hover:bg-night border border-creamText/25 text-[11px] text-creamText/90 flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-3.5 h-3.5 text-amberGlow" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Загрузить видео</span>
+            <input type="file" accept="video/*" class="hidden" onchange="handleLocalVideoUpload(event, 1)" />
+          </label>
+        </div>
+
+        <div class="relative z-10 bg-night/75 backdrop-blur-md border border-amberGlow/20 rounded-2xl p-3.5">
+          <p id="scene1Caption" class="text-xs sm:text-sm text-creamText leading-relaxed">
+            «Шум толпы, запах карамели и твой смех... В такие моменты кажется, что весь мир светится только для нас двоих.»
+          </p>
+        </div>
+      </div>
+
+      <label id="video1ReplaceBtn" class="hidden cursor-pointer absolute top-3 left-3 z-20 px-3 py-1.5 rounded-full bg-night/75 backdrop-blur-md border border-amberGlow/30 text-[11px] text-amberGlow flex items-center gap-1.5">
+        <span>Заменить видео</span>
+        <input type="file" accept="video/*" class="hidden" onchange="handleLocalVideoUpload(event, 1)" />
+      </label>
+    </div>
+
+    <!-- ИНТЕРАКТИВ 1: Запуск салюта в небо -->
+    <div class="bg-nightLight/90 border border-amberGlow/20 rounded-2xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-semibold text-amberGlow">✨ Запусти свой салют</h3>
+          <p class="text-xs text-creamText/70">Нажимай на кнопку или тапай по ночному небу!</p>
+        </div>
+        <button onclick="launchManualFirework()"
+                class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amberGlow to-coralPink text-night font-bold text-xs shadow-lg active:scale-95 transition">
+          Залп! 🎆
+        </button>
+      </div>
+    </div>
+
+    <!-- ИНТЕРАКТИВ 2: Лавка предсказаний (Омикудзи) -->
+    <div class="bg-nightLight/90 border border-amberGlow/20 rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div id="omikujiBox" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amberGlow/25 to-coralPink/25 border border-amberGlow/40 flex items-center justify-center text-2xl">
+            🏮
+          </div>
+          <div>
+            <h3 class="text-sm font-semibold text-creamText">Лавка предсказаний</h3>
+            <p class="text-xs text-creamText/70">Вытяни свиток Омикудзи для нас</p>
+          </div>
+        </div>
+        <button onclick="drawOmikuji()"
+                class="px-3.5 py-2 rounded-xl bg-amberGlow/15 hover:bg-amberGlow/25 border border-amberGlow/40 text-amberGlow font-semibold text-xs active:scale-95 transition shrink-0">
+          Вытянуть
+        </button>
+      </div>
+      <div id="omikujiResult" class="hidden p-3 rounded-xl bg-night/80 border border-coralPink/35 text-xs sm:text-sm text-creamText/95 leading-relaxed">
+      </div>
+    </div>
+
+    <!-- ИНТЕРАКТИВ 3: Лавка угощений -->
+    <div class="bg-nightLight/90 border border-amberGlow/20 rounded-2xl p-4 space-y-3">
+      <h3 class="text-sm font-semibold text-creamText">🍡 Чем угостимся на ярмарке?</h3>
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="selectTreat('apple')" class="treat-btn p-2.5 rounded-xl bg-night/70 border border-creamText/15 hover:border-amberGlow/50 flex flex-col items-center gap-1 text-center transition active:scale-95">
+          <span class="text-xl">🍎</span>
+          <span class="text-[11px] font-medium">Яблоко в карамели</span>
+        </button>
+        <button onclick="selectTreat('takoyaki')" class="treat-btn p-2.5 rounded-xl bg-night/70 border border-creamText/15 hover:border-amberGlow/50 flex flex-col items-center gap-1 text-center transition active:scale-95">
+          <span class="text-xl">🍢</span>
+          <span class="text-[11px] font-medium">Горячие такояки</span>
+        </button>
+        <button onclick="selectTreat('cotton')" class="treat-btn p-2.5 rounded-xl bg-night/70 border border-creamText/15 hover:border-amberGlow/50 flex flex-col items-center gap-1 text-center transition active:scale-95">
+          <span class="text-xl">☁️</span>
+          <span class="text-[11px] font-medium">Сладкая вата</span>
+        </button>
+      </div>
+      <p id="treatComment" class="hidden text-xs text-amberGlow bg-night/70 rounded-xl p-3 border border-amberGlow/20"></p>
+    </div>
+
+    <!-- Кнопка перехода к следующему экрану -->
+    <button onclick="goToScene(3)"
+            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amberGlow to-coralPink text-night font-bold text-base glow-amber active:scale-[0.98] transition flex items-center justify-center gap-2">
+      <span>Пора возвращаться домой...</span>
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+      </svg>
+    </button>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ЭКРАН 3: ИНТЕРАКТИВНЫЙ ПЕРЕХОД — ВХОДЯЩИЙ ЗВОНОК                      -->
+  <!-- ===================================================================== -->
+  <section id="scene-3" class="scene flex-col items-center justify-between min-h-[74vh] py-6 text-center relative">
+    <div class="space-y-2 mt-4">
+        <span class="inline-block px-3 py-1 rounded-full bg-coralPink/15 border border-coralPink/40 text-coralPink text-xs font-medium animate-pulse">
+          Входящий видеозвонок...
+        </span>
+      <h2 id="callerNameDisplay" class="text-2xl sm:text-3xl font-bold text-creamText pt-2">
+        Твой человек ❤️
+      </h2>
+      <p class="text-xs sm:text-sm text-creamText/65">
+        Уже поздно, но так не хочется прощаться...
+      </p>
+    </div>
+
+    <!-- Аватарка с пульсирующими волнами -->
+    <div class="relative flex items-center justify-center my-8">
+      <div class="ring-wave absolute w-36 h-36 rounded-full border-2 border-amberGlow/50"></div>
+      <div class="ring-wave-delay absolute w-36 h-36 rounded-full border-2 border-coralPink/50"></div>
+      <div class="relative w-28 h-28 rounded-full bg-gradient-to-br from-amberGlow to-coralPink p-1 glow-amber">
+        <div class="w-full h-full rounded-full bg-nightLight flex items-center justify-center text-4xl">
+          🌙
+        </div>
+      </div>
+    </div>
+
+    <div class="h-8 flex items-center justify-center">
+      <p id="declineJokeText" class="text-xs font-medium text-amberGlow opacity-0 transition-opacity duration-300">
+        Эй, не сбрасывай, я же соскучился! 🥺
+      </p>
+    </div>
+
+    <div class="w-full max-w-xs flex items-center justify-around gap-6 pb-4 relative">
+      <div class="flex flex-col items-center gap-2">
+        <button id="declineCallBtn" onclick="handleDeclineAttempt()" ontouchstart="handleDeclineAttempt()"
+                class="w-16 h-16 rounded-full bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center shadow-lg transition-transform duration-200">
+          <svg class="w-7 h-7 rotate-[135deg]" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z" />
+          </svg>
+        </button>
+        <span class="text-xs text-creamText/60">Сбросить</span>
+      </div>
+
+      <div class="flex flex-col items-center gap-2">
+        <button onclick="answerCall()"
+                class="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 text-night flex items-center justify-center shadow-[0_0_25px_rgba(16,185,129,0.6)] animate-bounce">
+          <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z" />
+          </svg>
+        </button>
+        <span class="text-xs font-semibold text-emerald-400">Ответить</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ЭКРАН 4: СЦЕНА 2 — НОЧНОЙ РАЗГОВОР ПО ТЕЛЕФОНУ (ВИЗУАЛЬНАЯ НОВЕЛЛА)   -->
+  <!-- ===================================================================== -->
+  <section id="scene-4" class="scene flex-col space-y-4 pb-6 relative">
+    <!-- Спрятанный светлячок №3 -->
+    <button id="firefly-2" onclick="collectFirefly(2)" aria-label="Поймать светлячка"
+            class="firefly-btn absolute top-2 right-2 w-7 h-7 rounded-full bg-gradient-to-tr from-amberGlow to-coralPink flex items-center justify-center text-night font-bold text-xs cursor-pointer z-30">
+      ✦
+    </button>
+
+    <!-- Карточка с Видео №2 -->
+    <div class="relative w-full aspect-[4/5] rounded-3xl overflow-hidden bg-nightLight border border-coralPink/35 glow-coral">
+      <video id="video2Player" class="w-full h-full object-cover hidden" autoplay loop muted playsinline></video>
+
+      <div id="video2Placeholder" class="w-full h-full relative flex flex-col justify-between p-5 bg-gradient-to-b from-[#090D1C] via-[#131B3A] to-[#1E1938]">
+        <svg class="absolute inset-0 w-full h-full opacity-90" viewBox="0 0 400 500" fill="none" preserveAspectRatio="xMidYMid slice">
+          <rect x="65" y="65" width="270" height="250" rx="16" fill="#0B1021" stroke="#FFB86C" stroke-opacity="0.35" stroke-width="3" />
+          <line x1="200" y1="65" x2="200" y2="315" stroke="#FFB86C" stroke-opacity="0.25" stroke-width="2" />
+          <line x1="65" y1="190" x2="335" y2="190" stroke="#FFB86C" stroke-opacity="0.25" stroke-width="2" />
+          <circle cx="135" cy="125" r="22" fill="#FFB86C" fill-opacity="0.85" />
+          <circle cx="145" cy="118" r="20" fill="#0B1021" />
+          <circle cx="265" cy="115" r="2.5" fill="#FFF8F0" />
+          <circle cx="295" cy="150" r="2" fill="#FFB86C" />
+          <circle cx="110" cy="240" r="2" fill="#FFF8F0" />
+          <circle cx="250" cy="250" r="3" fill="#FF6B8B" />
+          <ellipse cx="200" cy="460" rx="180" ry="90" fill="#FFB86C" fill-opacity="0.14" />
+        </svg>
+
+        <div class="relative z-10 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 px-3 py-1 rounded-full bg-night/80 backdrop-blur-md border border-emerald-400/30">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+            <span id="callTimer" class="text-[11px] font-mono text-emerald-300">00:01</span>
+          </div>
+
+          <label class="cursor-pointer px-3 py-1.5 rounded-full bg-night/80 hover:bg-night border border-creamText/25 text-[11px] text-creamText/90 flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-3.5 h-3.5 text-coralPink" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Загрузить видео</span>
+            <input type="file" accept="video/*" class="hidden" onchange="handleLocalVideoUpload(event, 2)" />
+          </label>
+        </div>
+
+        <div class="relative z-10 text-center">
+            <span class="px-3 py-1 rounded-full bg-night/70 text-[11px] text-creamText/70 border border-creamText/10">
+              Разговор перед сном 🌙
+            </span>
+        </div>
+      </div>
+
+      <label id="video2ReplaceBtn" class="hidden cursor-pointer absolute top-3 left-3 z-20 px-3 py-1.5 rounded-full bg-night/75 backdrop-blur-md border border-coralPink/30 text-[11px] text-coralPink flex items-center gap-1.5">
+        <span>Заменить видео</span>
+        <input type="file" accept="video/*" class="hidden" onchange="handleLocalVideoUpload(event, 2)" />
+      </label>
+    </div>
+
+    <!-- Диалоговое окно визуальной новеллы -->
+    <div class="bg-nightLight/95 border border-amberGlow/30 rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+          <span id="vnSpeakerName" class="px-3 py-0.5 rounded-full bg-gradient-to-r from-amberGlow to-coralPink text-night text-xs font-bold">
+            Я
+          </span>
+        <span class="text-[11px] text-creamText/50">Нажми на ответ ниже</span>
+      </div>
+
+      <p id="vnDialogueText" class="text-sm sm:text-base text-creamText leading-relaxed min-h-[4.5rem]">
+      </p>
+
+      <div id="vnChoicesContainer" class="space-y-2 pt-1">
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ЭКРАН 5: СЕКРЕТНОЕ СТЕКЛО + ГАЧА-АВТОМАТ КУПОНОВ                      -->
+  <!-- ===================================================================== -->
+  <section id="scene-5" class="scene flex-col space-y-5 pb-8 relative">
+    <!-- Спрятанный светлячок №4 -->
+    <button id="firefly-3" onclick="collectFirefly(3)" aria-label="Поймать светлячка"
+            class="firefly-btn absolute top-1 right-2 w-7 h-7 rounded-full bg-gradient-to-tr from-amberGlow to-coralPink flex items-center justify-center text-night font-bold text-xs cursor-pointer z-30">
+      ✦
+    </button>
+
+    <!-- Шаг 5.1: Интерактивное запотевшее стекло -->
+    <div id="foggyGlassSection" class="space-y-3">
+      <div class="text-center space-y-1">
+        <span class="text-xs uppercase tracking-widest text-amberGlow font-semibold">Почти финал ✨</span>
+        <h2 class="text-xl sm:text-2xl font-bold text-creamText">Протри запотевшее окно</h2>
+        <p class="text-xs text-creamText/70">Проведи пальцем или курсором по стеклу, чтобы прочитать послание</p>
+      </div>
+
+      <div class="relative w-full h-64 rounded-3xl overflow-hidden border border-amberGlow/35 glow-amber bg-gradient-to-br from-[#1B2244] to-[#2C1B3D] flex flex-col items-center justify-center p-6 text-center">
+        <div class="space-y-3 z-0">
+          <p class="font-hand text-3xl text-amberGlow">Ты — моё главное чудо ❤️</p>
+          <p id="secretGlassMessage" class="text-xs sm:text-sm text-creamText/95 leading-relaxed">
+            Спасибо за каждую улыбку, за тепло и за то, что рядом с тобой даже самый обычный вечер превращается в праздник.
+          </p>
+        </div>
+
+        <canvas id="fogCanvas" class="absolute inset-0 w-full h-full z-10 cursor-crosshair touch-none"></canvas>
+      </div>
+
+      <button id="revealFinaleBtn" onclick="showFinalGacha()"
+              class="w-full py-3.5 px-5 rounded-2xl bg-nightLight border border-amberGlow/40 text-amberGlow font-semibold text-sm hover:bg-amberGlow/15 transition">
+        Открыть финальный сюрприз 🎁
+      </button>
+    </div>
+
+    <!-- Шаг 5.2: Финальное письмо + Гача-автомат купонов -->
+    <div id="finalGachaSection" class="hidden space-y-5">
+      <div id="allFirefliesBonus" class="hidden p-4 rounded-2xl bg-gradient-to-r from-amberGlow/20 to-coralPink/20 border border-amberGlow/50 text-center space-y-1.5 glow-amber">
+        <p class="text-xs font-bold uppercase tracking-wider text-amberGlow">✨ Все 4 светлячка собраны! ✨</p>
+        <p id="bonusSecretText" class="text-xs sm:text-sm text-creamText leading-relaxed">
+          Ты нашла все огоньки! Секретный бонус: в нашу следующую встречу я исполню любое твоё маленькое желание без единого спора ❤️
+        </p>
+      </div>
+
+      <div class="bg-nightLight/95 border border-amberGlow/25 rounded-3xl p-5 space-y-3">
+        <h3 id="finalLetterHeading" class="font-hand text-3xl text-amberGlow">Для самой лучшей девушки</h3>
+        <p id="finalLetterText" class="text-sm text-creamText/90 leading-relaxed">
+          Пусть у нас будет ещё сотня таких вечеров, ярких салютов, долгих ночных разговоров и общих мечтаний. Я очень тебя люблю и всегда рядом.
+        </p>
+      </div>
+
+      <!-- Интерактивный Гача-автомат купонов -->
+      <div class="bg-nightLight/95 border border-coralPink/35 rounded-3xl p-5 text-center space-y-4 glow-coral">
+        <div class="space-y-1">
+          <h3 class="text-base font-bold text-creamText">🎰 Гача-автомат желаний</h3>
+          <p class="text-xs text-creamText/70">Крутани капсулу и забери свой купон!</p>
+        </div>
+
+        <div class="flex justify-center py-2">
+          <div id="gachaCapsule" class="w-20 h-20 rounded-full bg-gradient-to-b from-coralPink via-coralPink to-amberGlow p-1 shadow-xl flex items-center justify-center relative">
+            <div class="w-full h-1 bg-night/40 absolute top-1/2 -translate-y-1/2"></div>
+            <span class="text-3xl relative z-10">🎁</span>
+          </div>
+        </div>
+
+        <button id="spinGachaBtn" onclick="spinGacha()"
+                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-amberGlow to-coralPink text-night font-bold text-sm sm:text-base active:scale-95 transition shadow-lg">
+          Крутить Гача-автомат! ✨
+        </button>
+
+        <div id="couponCard" class="hidden p-4 rounded-2xl bg-night border-2 border-dashed border-amberGlow space-y-2 text-center">
+          <span class="text-[11px] uppercase tracking-widest text-coralPink font-bold">Твой выигрышный купон</span>
+          <h4 id="couponTitle" class="text-lg font-bold text-amberGlow"></h4>
+          <p id="couponDesc" class="text-xs text-creamText/80"></p>
+        </div>
+
+        <button id="copyChoiceBtn" onclick="copyCouponToClipboard()"
+                class="hidden w-full py-3 px-4 rounded-xl bg-amberGlow/15 hover:bg-amberGlow/25 border border-amberGlow/40 text-amberGlow text-xs font-semibold transition active:scale-95">
+          📋 Скопировать купон, чтобы отправить мне
+        </button>
+        <p id="copyFeedback" class="hidden text-xs text-emerald-400 font-medium">
+          Скопировано! Теперь просто вставь в наш чат ❤️
+        </p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===================================================================== -->
+<!-- МОДАЛЬНОЕ ОКНО ДЛЯ ВОСПОМИНАНИЙ (СВЕТЛЯЧКОВ)                          -->
+<!-- ===================================================================== -->
+<div id="memoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-night/85 backdrop-blur-md">
+  <div class="w-full max-w-sm bg-nightLight border border-amberGlow/40 rounded-3xl p-6 space-y-4 glow-amber relative">
+    <div class="flex items-center justify-between">
+        <span id="memoryBadge" class="px-3 py-1 rounded-full bg-amberGlow/15 text-amberGlow text-xs font-semibold">
+          Светлячок #1
+        </span>
+      <button onclick="closeMemoryModal()" class="p-1.5 rounded-full bg-night/60 text-creamText/70 hover:text-white">
+        ✕
+      </button>
+    </div>
+    <h3 id="memoryTitle" class="text-lg font-bold text-creamText"></h3>
+    <p id="memoryBody" class="text-sm text-creamText/85 leading-relaxed"></p>
+    <button onclick="closeMemoryModal()"
+            class="w-full py-3 rounded-xl bg-gradient-to-r from-amberGlow to-coralPink text-night font-bold text-sm active:scale-95 transition">
+      Сохранить в сердце ✨
+    </button>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- МОДАЛЬНОЕ ОКНО СПИСКА ВСЕХ СОБРАННЫХ СВЕТЛЯЧКОВ                       -->
+<!-- ===================================================================== -->
+<div id="memoriesHubModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-night/85 backdrop-blur-md">
+  <div class="w-full max-w-sm bg-nightLight border border-amberGlow/40 rounded-3xl p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+    <div class="flex items-center justify-between">
+      <h3 class="text-base font-bold text-amberGlow">✨ Собранные светлячки</h3>
+      <button onclick="closeMemoriesHub()" class="p-1.5 rounded-full bg-night/60 text-creamText/70 hover:text-white">
+        ✕
+      </button>
+    </div>
+    <div id="memoriesListContainer" class="space-y-2.5"></div>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- ОСНОВНОЙ СКРИПТ С КОНФИГУРАЦИЕЙ И ЛОГИКОЙ                             -->
+<!-- ===================================================================== -->
+<script>
+  /**
+   * =========================================================================
+   * CONFIG — УДОБНЫЙ БЛОК НАСТРОЙКИ ОТКРЫТКИ
+   * =========================================================================
+   */
+  const CONFIG = {
+    // 1. Имена
+    boyName: 'Матвей',
+    girlName: 'Моя любимая Карина',
+
+    // 2. Ссылки на медиафайлы (оставь '', если используешь встроенную музыку или загрузку с устройства)
+    musicUrl: '',  // Например: './audio/romantic-festival.mp3'
+    video1Url: '', // Видео №1: Ярмарка и салют
+    video2Url: '', // Видео №2: Ночной разговор по телефону
+
+    // 3. Настройки плавного старта музыки
+    targetMusicVolume: 0.45, // Целевая громкость MP3 (от 0.1 до 1.0)
+    musicFadeDurationMs: 4500, // Длительность плавного нарастания (4.5 сек)
+
+    // 4. Забавные статусы загрузки на экране Preloader
+    loadingStatuses: [
+      'Разжигаю бенгальские огни и вешаю фонарики...',
+      'Настраиваю салют специально для тебя...',
+      'Гружусь, чтобы тебя как следует охмурить...',
+      'Прячу секретные воспоминания по углам...',
+      'Проверяю, насколько ты милая (система перегружена)...',
+      'Почти готово! Остался последний штрих...'
+    ],
+
+    // 5. Реплики чиби-персонажа при тапах на экране загрузки
+    preloaderTapQuotes: [
+      'Ой, щекотно! Но так правда быстрее! ✨',
+      'Ещё чуть-чуть искр — и будет красота!',
+      'Уровень охмурения растёт на глазах 😎',
+      'Ты так быстро тапаешь! Я еле успеваю фонарики вешать!',
+      'Специально стараюсь ради твоей улыбки ❤️',
+      'Ого, сколько искр! Почти всё готово!'
+    ],
+
+    // 6. Реплики чиби-гида на каждой из 5 сцен + реакции на клик по нему
+    guideSceneHints: {
+      1: 'Добро пожаловать! Нажимай «Пойти на ярмарку», а ещё тут где-то спрятан первый светлячок ✨',
+      2: 'Потыкай прямо по ночному небу — я там салют заготовил! И загляни в лавку предсказаний 🏮',
+      3: 'О, кажется, тебе звонят... Не сбрасывай, отвечай скорее! 📞❤️',
+      4: 'Выбирай любой ответ в диалоге — мне интересно, что ты скажешь 🌙',
+      5: 'Протри пальцем запотевшее стекло, а потом крути гача-автомат с моими обещаниями! 🎁'
+    },
+    guidePokeQuotes: [
+      'Я тут рядом, если что — всегда на твоей стороне ❤️',
+      'Не забудь поискать все 4 светлячка — за них есть секретный бонус!',
+      'Тебе очень идёт эта улыбка, честно-честно 😊',
+      'Если захочешь погромче или потише — кнопка звука вверху справа 🎵'
+    ],
+    // Эмоция по умолчанию для каждой сцены: 'normal' | 'blush' | 'excited' | 'sleepy'
+    guideSceneEmotions: {
+      1: 'normal',
+      2: 'excited',
+      3: 'blush',
+      4: 'sleepy',
+      5: 'blush'
+    },
+
+    // 7. Главные тексты сцен
+    callerName: 'Твой любимый ❤️',
+    introTitle: 'Ночь, когда зажглись огни...',
+    introSubtitle: 'У меня для тебя кое-что есть. Мелодия уже потихоньку играет — пойдём гулять по ночной ярмарке.',
+    scene1Caption: '«Шум толпы, запах карамели и твой смех... В такие моменты кажется, что весь мир светится только для нас двоих.»',
+    secretGlassMessage: 'Спасибо за каждую улыбку, за тепло и за то, что рядом с тобой даже самый обычный вечер превращается в праздник.',
+    finalLetterText: 'Пусть у нас будет ещё сотня таких вечеров, ярких салютов, долгих ночных разговоров и общих мечтаний. Я очень тебя люблю и всегда рядом.',
+    bonusSecretText: 'Ты нашла все 4 светлячка! Секретный бонус: в нашу следующую встречу я исполню любое твоё маленькое желание без единого спора ❤️',
+
+    // 8. Предсказания в лавке Омикудзи (Сцена 2)
+    omikujiPredictions: [
+      '🌸 Большая удача: в ближайшие дни тебя ждёт внезапный приятный сюрприз и море обнимашек!',
+      '✨ Звёздный знак: ваше следующее совместное свидание станет одним из самых тёплых воспоминаний года.',
+      '🍡 Сладкое предсказание: скоро кто-то принесёт тебе твои самые любимые вкусняшки просто так.',
+      '🎆 Огненная искра: ваша связь становится только крепче с каждым днём — загадай желание прямо сейчас!'
+    ],
+
+    // 9. Комментарии на выбор угощений (Сцена 2)
+    treatComments: {
+      apple: '🍎 Отличный выбор! Яблоко в хрустящей карамели — почти такое же сладкое, как твоя улыбка.',
+      takoyaki: '🍢 Осторожно, горячие! Но вместе с тобой делиться вкусняшками всегда в два раза приятнее.',
+      cotton: '☁️ Воздушная сладкая вата — лёгкая и нежная, прямо как наши вечерние прогулки.'
+    },
+
+    // 10. Ветвящийся диалог визуальной новеллы (Сцена 4)
+    dialogue: {
+      start: {
+        text: 'Алло... Ты ещё не спишь? Я всё смотрю на небо и вспоминаю, как красиво сегодня взрывались салюты. Как тебе наша прогулка?',
+        choices: [
+          { label: 'Я тоже очень скучаю ❤️', next: 'missYou' },
+          { label: 'Что тебе больше всего запомнилось?', next: 'bestMoment' },
+          { label: 'Когда уже пойдём за вкусняшками? 😋', next: 'foodDate' }
+        ]
+      },
+      missYou: {
+        text: 'И я безумно скучаю... Даже когда мы только попрощались, мне уже хочется снова держать тебя за руку. У меня для тебя остался ещё один маленький секрет.',
+        choices: [
+          { label: 'Какой секрет? Показать! ✨', next: 'toFinale' }
+        ]
+      },
+      bestMoment: {
+        text: 'Больше всего? То, как светились твои глаза в отражении фонариков. Ни один салют с этим не сравнится. Кстати, я приготовил кое-что ещё...',
+        choices: [
+          { label: 'Интригуешь! Давай посмотрим 🌙', next: 'toFinale' }
+        ]
+      },
+      foodDate: {
+        text: 'Ха-ха, в этом вся ты! Договорились: в ближайший же вечер идём за самыми вкусными десертами. А пока — загляни в последний сюрприз!',
+        choices: [
+          { label: 'Ура! Открываю сюрприз 🎁', next: 'toFinale' }
+        ]
+      }
+    },
+
+    // 11. Карточки 4 спрятанных светлячков-воспоминаний
+    memories: [
+      {
+        title: 'Искренний смех',
+        body: 'Помню, как мы могли смеяться над какой-то ерундой до слёз. С тобой я всегда чувствую себя настоящим.'
+      },
+      {
+        title: 'Тёплые вечера',
+        body: 'Даже обычная прогулка рядом с тобой ощущается как кадр из самого красивого аниме.'
+      },
+      {
+        title: 'Наши разговоры до ночи',
+        body: 'Обожаю, когда можно болтать обо всём на свете и не замечать, как летит время.'
+      },
+      {
+        title: 'Самый главный светлячок',
+        body: 'Ты вдохновляешь меня каждый день. Спасибо, что ты есть в моей жизни!'
+      }
+    ],
+
+    // 12. Купоны в финальном Гача-автомате
+    coupons: [
+      {
+        title: 'Безлимитные обнимашки 🤗',
+        desc: 'Действует в любое время дня и ночи, без ограничений по длительности.'
+      },
+      {
+        title: 'Вкусный ужин за мой счёт 🍜',
+        desc: 'Ты выбираешь место или доставку, а я беру на себя всё остальное.'
+      },
+      {
+        title: 'Вечер кино по твоему выбору 🎬',
+        desc: 'Смотрим любой фильм или аниме, которое ты захочешь, с горой вкусняшек.'
+      },
+      {
+        title: 'Внезапный сюрприз-свидание ✨',
+        desc: 'Я полностью организую для нас особенный вечер — тебе нужно только улыбаться.'
+      }
+    ]
+  };
+
+  /**
+   * =========================================================================
+   * ГЛОБАЛЬНОЕ СОСТОЯНИЕ ПРИЛОЖЕНИЯ И НАЗВАНИЯ СЦЕН
+   * =========================================================================
+   */
+  const SCENE_NAMES = {
+    1: 'Глава I · Огни фестиваля',
+    2: 'Глава II · Ночная ярмарка',
+    3: 'Глава III · Входящий звонок',
+    4: 'Глава IV · Разговор перед сном',
+    5: 'Глава V · Секрет и купон'
+  };
+
+  const state = {
+    currentScene: 1,
+    preloadProgress: 0,
+    preloadComplete: false,
+    preloadInterval: null,
+    preloadTaps: 0,
+    audioUnlocked: false,
+    audioEnabled: false,
+    hasCustomAudioFile: false,
+    fadeInterval: null,
+    audioCtx: null,
+    musicBoxTimer: null,
+    musicBoxNoteIdx: 0,
+    musicBoxGainScale: 0.05,
+    guideCollapsed: false,
+    declineCount: 0,
+    callSeconds: 1,
+    callTimerInterval: null,
+    typewriterTimer: null,
+    collectedFireflies: [false, false, false, false],
+    selectedCoupon: null
+  };
+
+  /**
+   * =========================================================================
+   * ГЕНЕРАТОР ПОЛНОРОСТОВОГО SVG ЧИБИ-ПЕРСОНАЖА (В ЮКАТЕ, ГЭТА И С БЕНГАЛЬСКИМ ОГНЁМ)
+   * =========================================================================
+   */
+  function buildFullBodyChibiSVG(prefix) {
+    return `
+        <svg id="${prefix}Svg" viewBox="0 0 220 310" class="w-full h-full overflow-visible drop-shadow-[0_10px_22px_rgba(11,16,33,0.85)]">
+          <defs>
+            <radialGradient id="${prefix}Aura" cx="50%" cy="55%" r="50%">
+              <stop offset="0%" stop-color="#FFB86C" stop-opacity="0.32" />
+              <stop offset="65%" stop-color="#FF6B8B" stop-opacity="0.1" />
+              <stop offset="100%" stop-color="#0B1021" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="${prefix}YukataGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#1E2B58" />
+              <stop offset="100%" stop-color="#111836" />
+            </linearGradient>
+          </defs>
+
+          <!-- Тёплое свечение за персонажем -->
+          <ellipse cx="110" cy="175" rx="85" ry="110" fill="url(#${prefix}Aura)" />
+          <!-- Тень под сандалиями гэта -->
+          <ellipse cx="110" cy="292" rx="46" ry="8" fill="#050814" opacity="0.7" />
+
+          <!-- ==================== НОГИ И САНДАЛИИ ГЭТА ==================== -->
+          <!-- Левая нога -->
+          <g>
+            <rect x="88" y="246" width="13" height="28" rx="5" fill="#FFE2CE" />
+            <!-- Белый носок таби -->
+            <path d="M87 265 H102 V277 H87 Z" fill="#FFF8F0" />
+            <!-- Деревянная платформа гэта и ремешок -->
+            <rect x="81" y="277" width="26" height="6" rx="2.5" fill="#C68B59" stroke="#5C3A21" stroke-width="1.2" />
+            <rect x="85" y="283" width="5" height="7" rx="1" fill="#8C583A" />
+            <rect x="98" y="283" width="5" height="7" rx="1" fill="#8C583A" />
+            <path d="M86 277 Q94 270 102 277" fill="none" stroke="#FF6B8B" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+
+          <!-- Правая нога (с лёгкой анимацией) -->
+          <g class="chibi-foot-right">
+            <rect x="119" y="246" width="13" height="28" rx="5" fill="#FFE2CE" />
+            <path d="M118 265 H133 V277 H118 Z" fill="#FFF8F0" />
+            <rect x="113" y="277" width="26" height="6" rx="2.5" fill="#C68B59" stroke="#5C3A21" stroke-width="1.2" />
+            <rect x="117" y="283" width="5" height="7" rx="1" fill="#8C583A" />
+            <rect x="130" y="283" width="5" height="7" rx="1" fill="#8C583A" />
+            <path d="M118 277 Q126 270 134 277" fill="none" stroke="#FF6B8B" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+
+          <!-- ==================== ЛЕВАЯ МАШУЩАЯ РУКА ==================== -->
+          <g class="chibi-wave-arm">
+            <!-- Широкий рукав юкаты -->
+            <path d="M78 156 L50 174 L58 196 L82 182 Z" fill="url(#${prefix}YukataGrad)" stroke="#FFB86C" stroke-width="1.6" stroke-linejoin="round" />
+            <!-- Кисть руки -->
+            <circle cx="48" cy="182" r="8.5" fill="#FFE6D5" />
+          </g>
+
+          <!-- ==================== ТЕЛО В ФЕСТИВАЛЬНОЙ ЮКАТЕ ==================== -->
+          <!-- Подол и торс юкаты -->
+          <path d="M76 154 L144 154 L154 252 Q110 258 66 252 Z" fill="url(#${prefix}YukataGrad)" stroke="#FFB86C" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Запах воротника кимоно/юкаты (левый поверх правого) -->
+          <path d="M90 154 L112 184 L130 154" fill="none" stroke="#FFB86C" stroke-width="2.4" stroke-linecap="round" />
+          <path d="M96 154 L112 176 L124 154" fill="#FFF8F0" opacity="0.9" />
+          <!-- Декоративные фестивальные узоры (звёздочки/волны на подоле) -->
+          <circle cx="84" cy="234" r="2.2" fill="#FFB86C" opacity="0.55" />
+          <circle cx="136" cy="238" r="2.5" fill="#FF6B8B" opacity="0.55" />
+          <circle cx="102" cy="242" r="1.8" fill="#FFB86C" opacity="0.45" />
+
+          <!-- Пояс Оби с объёмным узлом -->
+          <rect x="73" y="188" width="74" height="16" rx="5" fill="#FF6B8B" stroke="#FFB86C" stroke-width="1.4" />
+          <rect x="98" y="186" width="24" height="20" rx="5" fill="#E04F70" stroke="#FFB86C" stroke-width="1.4" />
+
+          <!-- ==================== ПРАВАЯ РУКА С БЕНГАЛЬСКИМ ОГНЁМ ==================== -->
+          <g>
+            <!-- Правый рукав юкаты -->
+            <path d="M142 156 L168 176 L158 196 L138 182 Z" fill="url(#${prefix}YukataGrad)" stroke="#FFB86C" stroke-width="1.6" stroke-linejoin="round" />
+            <!-- Кисть руки -->
+            <circle cx="168" cy="184" r="8.5" fill="#FFE6D5" />
+            <!-- Палочка бенгальского огня -->
+            <line x1="170" y1="181" x2="196" y2="142" stroke="#E5E7EB" stroke-width="3" stroke-linecap="round" />
+            <!-- Искрящаяся звезда бенгальского огня -->
+            <g id="${prefix}Sparkler" class="sparkler-star" transform="translate(196, 142)">
+              <circle cx="0" cy="0" r="6.5" fill="#FFF8F0" />
+              <line x1="-18" y1="0" x2="18" y2="0" stroke="#FFB86C" stroke-width="2.6" stroke-linecap="round" />
+              <line x1="0" y1="-18" x2="0" y2="18" stroke="#FFB86C" stroke-width="2.6" stroke-linecap="round" />
+              <line x1="-12" y1="-12" x2="12" y2="12" stroke="#FF6B8B" stroke-width="2.2" stroke-linecap="round" />
+              <line x1="-12" y1="12" x2="12" y2="-12" stroke="#FF6B8B" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- ==================== ШЕЯ И ГОЛОВА ==================== -->
+          <rect x="102" y="142" width="16" height="14" rx="5" fill="#F5D0BA" />
+          <!-- Голова -->
+          <ellipse cx="110" cy="104" rx="46" ry="42" fill="#FFE6D5" />
+
+          <!-- Румянец -->
+          <ellipse id="${prefix}BlushL" cx="82" cy="115" rx="9" ry="5" fill="#FF6B8B" opacity="0.45" class="transition-opacity duration-200" />
+          <ellipse id="${prefix}BlushR" cx="138" cy="115" rx="9" ry="5" fill="#FF6B8B" opacity="0.45" class="transition-opacity duration-200" />
+
+          <!-- 1. Обычные выразительные аниме-глаза с бликами -->
+          <g id="${prefix}EyesNormal">
+            <ellipse cx="92" cy="104" rx="6.5" ry="8.5" fill="#1A1F38" class="chibi-eye" />
+            <circle cx="94.5" cy="100.5" r="2.6" fill="#FFFFFF" />
+            <circle cx="90.5" cy="107.5" r="1.3" fill="#FFB86C" />
+
+            <ellipse cx="128" cy="104" rx="6.5" ry="8.5" fill="#1A1F38" class="chibi-eye" />
+            <circle cx="130.5" cy="100.5" r="2.6" fill="#FFFFFF" />
+            <circle cx="126.5" cy="107.5" r="1.3" fill="#FFB86C" />
+          </g>
+
+          <!-- 2. Счастливые / смущённые глаза-дуги -->
+          <g id="${prefix}EyesHappy" class="hidden">
+            <path d="M84 105 Q92 96 100 105" fill="none" stroke="#1A1F38" stroke-width="3.2" stroke-linecap="round" />
+            <path d="M120 105 Q128 96 136 105" fill="none" stroke="#1A1F38" stroke-width="3.2" stroke-linecap="round" />
+          </g>
+
+          <!-- 3. Восторженные глаза-звёздочки (для салюта и купонов) -->
+          <g id="${prefix}EyesStar" class="hidden">
+            <polygon points="92,95 94.5,101 101,101.5 96,105.5 97.5,112 92,108.5 86.5,112 88,105.5 83,101.5 89.5,101" fill="#FFB86C" stroke="#1A1F38" stroke-width="1" />
+            <polygon points="128,95 130.5,101 137,101.5 132,105.5 133.5,112 128,108.5 122.5,112 124,105.5 119,101.5 125.5,101" fill="#FFB86C" stroke="#1A1F38" stroke-width="1" />
+          </g>
+
+          <!-- 4. Задумчивые / сонные глаза (для ночного разговора) -->
+          <g id="${prefix}EyesSleepy" class="hidden">
+            <path d="M85 104 H99" stroke="#1A1F38" stroke-width="3" stroke-linecap="round" />
+            <path d="M87 104 A5 5 0 0 0 97 104 Z" fill="#1A1F38" />
+            <path d="M121 104 H135" stroke="#1A1F38" stroke-width="3" stroke-linecap="round" />
+            <path d="M123 104 A5 5 0 0 0 133 104 Z" fill="#1A1F38" />
+          </g>
+
+          <!-- Брови -->
+          <path d="M85 91 Q92 88 99 91" fill="none" stroke="#181D36" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M121 91 Q128 88 135 91" fill="none" stroke="#181D36" stroke-width="2.2" stroke-linecap="round" />
+
+          <!-- Стильные тонкие очки -->
+          <g stroke="#FFB86C" stroke-width="2" fill="rgba(255,255,255,0.06)">
+            <rect x="78" y="94" width="28" height="20" rx="6" />
+            <rect x="114" y="94" width="28" height="20" rx="6" />
+            <line x1="106" y1="103" x2="114" y2="103" />
+          </g>
+
+          <!-- Рот (улыбка и открытый восторженный рот) -->
+          <path id="${prefix}MouthNormal" d="M103 123 Q110 130 117 123" fill="none" stroke="#C85A6E" stroke-width="2.6" stroke-linecap="round" />
+          <path id="${prefix}MouthOpen" d="M103 122 Q110 134 117 122 Z" fill="#FF6B8B" stroke="#C85A6E" stroke-width="1.8" class="hidden" />
+
+          <!-- Тёмные объёмные аниме-волосы -->
+          <path d="M62 102 C59 58, 161 58, 158 102 C152 82, 139 78, 129 89 C122 76, 106 76, 97 90 C87 78, 70 82, 62 102 Z" fill="#181D36" />
+          <!-- Ахогэ (забавная прядь сверху) -->
+          <path d="M97 62 L105 47 L112 61 L122 49 L124 63" fill="#181D36" />
+
+          <!-- Всплывающие сердечки при смущении/радости -->
+          <g id="${prefix}Hearts" class="hidden chibi-hearts-anim">
+            <text x="48" y="76" font-size="16" fill="#FF6B8B">❤️</text>
+            <text x="152" y="70" font-size="14" fill="#FFB86C">✨</text>
+          </g>
+        </svg>
+      `;
+  }
+
+  /**
+   * Переключение эмоций чиби-персонажа: 'normal' | 'blush' | 'excited' | 'sleepy'
+   */
+  function setChibiEmotion(prefix, emotion) {
+    const eyesNormal = document.getElementById(`${prefix}EyesNormal`);
+    const eyesHappy = document.getElementById(`${prefix}EyesHappy`);
+    const eyesStar = document.getElementById(`${prefix}EyesStar`);
+    const eyesSleepy = document.getElementById(`${prefix}EyesSleepy`);
+    const mouthNormal = document.getElementById(`${prefix}MouthNormal`);
+    const mouthOpen = document.getElementById(`${prefix}MouthOpen`);
+    const blushL = document.getElementById(`${prefix}BlushL`);
+    const blushR = document.getElementById(`${prefix}BlushR`);
+    const hearts = document.getElementById(`${prefix}Hearts`);
+
+    if (!eyesNormal) return;
+
+    [eyesNormal, eyesHappy, eyesStar, eyesSleepy].forEach((el) => el.classList.add('hidden'));
+    mouthNormal.classList.remove('hidden');
+    mouthOpen.classList.add('hidden');
+    hearts.classList.add('hidden');
+    blushL.style.opacity = '0.45';
+    blushR.style.opacity = '0.45';
+
+    if (emotion === 'blush') {
+      eyesHappy.classList.remove('hidden');
+      blushL.style.opacity = '0.95';
+      blushR.style.opacity = '0.95';
+      hearts.classList.remove('hidden');
+    } else if (emotion === 'excited') {
+      eyesStar.classList.remove('hidden');
+      mouthNormal.classList.add('hidden');
+      mouthOpen.classList.remove('hidden');
+      blushL.style.opacity = '0.8';
+      blushR.style.opacity = '0.8';
+      hearts.classList.remove('hidden');
+    } else if (emotion === 'sleepy') {
+      eyesSleepy.classList.remove('hidden');
+      blushL.style.opacity = '0.6';
+      blushR.style.opacity = '0.6';
+    } else {
+      eyesNormal.classList.remove('hidden');
+    }
+  }
+
+  function triggerChibiJump(hostId, sparklerId) {
+    const host = document.getElementById(hostId);
+    const sparkler = document.getElementById(sparklerId);
+    if (host) {
+      host.classList.remove('chibi-jump-anim');
+      void host.offsetWidth;
+      host.classList.add('chibi-jump-anim');
+    }
+    if (sparkler) {
+      sparkler.classList.add('sparkler-boost');
+      setTimeout(() => sparkler.classList.remove('sparkler-boost'), 450);
+    }
+  }
+
+  /**
+   * =========================================================================
+   * ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+   * =========================================================================
+   */
+  window.addEventListener('DOMContentLoaded', () => {
+    // Вставляем SVG полноростового чибика на экран загрузки и в угол-компаньон
+    document.getElementById('preloaderChibiHost').innerHTML = buildFullBodyChibiSVG('preChibi');
+    document.getElementById('guideChibiHost').innerHTML = buildFullBodyChibiSVG('guideChibi');
+
+    // Подставляем персонализированные имена и тексты из CONFIG
+    document.getElementById('forGirlBadge').textContent = `Специально для тебя, ${CONFIG.girlName} ✨`;
+    document.getElementById('guideNameTag').textContent = CONFIG.boyName;
+    document.getElementById('vnSpeakerName').textContent = CONFIG.boyName;
+    document.getElementById('finalLetterHeading').textContent = `Для самой лучшей — ${CONFIG.girlName}`;
+
+    document.getElementById('introTitle').textContent = CONFIG.introTitle;
+    document.getElementById('introSubtitle').textContent = CONFIG.introSubtitle;
+    document.getElementById('scene1Caption').textContent = CONFIG.scene1Caption;
+    document.getElementById('callerNameDisplay').textContent = CONFIG.callerName;
+    document.getElementById('secretGlassMessage').textContent = CONFIG.secretGlassMessage;
+    document.getElementById('finalLetterText').textContent = CONFIG.finalLetterText;
+    document.getElementById('bonusSecretText').textContent = CONFIG.bonusSecretText;
+
+    // Если указан MP3 трек в CONFIG, подключаем его
+    if (CONFIG.musicUrl) {
+      const audioEl = document.getElementById('customMusicPlayer');
+      audioEl.src = CONFIG.musicUrl;
+      state.hasCustomAudioFile = true;
+    }
+
+    // Если указаны ссылки на видео в CONFIG, подключаем их
+    if (CONFIG.video1Url) applyVideoSource(1, CONFIG.video1Url);
+    if (CONFIG.video2Url) applyVideoSource(2, CONFIG.video2Url);
+
+    // Запускаем фоновый Canvas и симуляцию интерактивной загрузки
+    initBackgroundCanvas();
+    startPreloaderLoop();
+  });
+
+  /**
+   * =========================================================================
+   * ИНТЕРАКТИВНЫЙ ЭКРАН ЗАГРУЗКИ (PRELOADER) И ПЛАВНЫЙ СТАРТ МУЗЫКИ
+   * =========================================================================
+   */
+  function startPreloaderLoop() {
+    const statusList = CONFIG.loadingStatuses;
+    state.preloadInterval = setInterval(() => {
+      if (state.preloadComplete) return;
+
+      // Плавный естественный прирост прогресса
+      const step = Math.random() * 2.4 + 0.9;
+      updatePreloaderProgress(state.preloadProgress + step);
+
+      // Обновляем статус в зависимости от процента
+      const idx = Math.min(
+        statusList.length - 1,
+        Math.floor((state.preloadProgress / 100) * statusList.length)
+      );
+      document.getElementById('preloaderStatusText').textContent = statusList[idx];
+    }, 260);
+  }
+
+  function updatePreloaderProgress(newValue) {
+    state.preloadProgress = Math.min(100, newValue);
+    const rounded = Math.floor(state.preloadProgress);
+
+    document.getElementById('preloaderProgressBar').style.width = `${rounded}%`;
+    document.getElementById('preloaderPercentText').textContent = `${rounded}%`;
+
+    if (state.preloadProgress >= 100 && !state.preloadComplete) {
+      state.preloadComplete = true;
+      clearInterval(state.preloadInterval);
+
+      document.getElementById('preloaderStatusText').textContent = 'Готово! Всё настроено специально для тебя ❤️';
+      document.getElementById('preloaderBubbleText').textContent = 'Ура, всё готово! Нажимай скорее, я тебя жду ✨';
+      document.getElementById('preloaderHintBox').classList.add('hidden');
+
+      const enterBtn = document.getElementById('enterFestivalBtn');
+      enterBtn.classList.remove('hidden');
+      enterBtn.classList.add('flex');
+
+      // Праздничный залп салюта при достижении 100%
+      launchManualFirework();
+    }
+  }
+
+  function handlePreloaderTap(event) {
+    // Первый клик пользователя разблокирует аудио и запускает плавное нарастание музыки
+    if (!state.audioUnlocked) {
+      unlockAndFadeInMusic();
+    }
+
+    // Создаём золотые искры в точке клика
+    const x = event.clientX || window.innerWidth / 2;
+    const y = event.clientY || window.innerHeight / 2;
+    createMiniSparks(x, y);
+
+    state.preloadTaps++;
+    document.getElementById('preloaderTapCounter').textContent = state.preloadTaps;
+
+    // Чибик подпрыгивает, краснеет, а бенгальский огонь вспыхивает ярче
+    triggerChibiJump('preloaderChibiHost', 'preChibiSparkler');
+    setChibiEmotion('preChibi', state.preloadTaps % 2 === 0 ? 'excited' : 'blush');
+    const bubble = document.getElementById('preloaderBubble');
+    bubble.style.transform = 'scale(1.04)';
+
+    if (!state.preloadComplete) {
+      const quotes = CONFIG.preloaderTapQuotes;
+      const randomQuote = quotes[state.preloadTaps % quotes.length];
+      document.getElementById('preloaderBubbleText').textContent = randomQuote;
+      // Ускоряем шкалу загрузки от каждого тапа
+      updatePreloaderProgress(state.preloadProgress + 6.5);
+    }
+
+    setTimeout(() => {
+      if (!state.preloadComplete) {
+        setChibiEmotion('preChibi', 'normal');
+      }
+      bubble.style.transform = 'scale(1)';
+    }, 650);
+  }
+
+  function enterFestival(event) {
+    if (event) event.stopPropagation();
+    if (!state.audioUnlocked) {
+      unlockAndFadeInMusic();
+    }
+
+    const preloader = document.getElementById('preloaderScreen');
+    preloader.classList.add('opacity-0', 'pointer-events-none');
+    setTimeout(() => {
+      preloader.classList.add('hidden');
+    }, 700);
+
+    const guideWidget = document.getElementById('chibiGuideWidget');
+    guideWidget.classList.remove('hidden');
+    updateGuideForScene(1);
+
+    launchManualFirework();
+    setTimeout(launchManualFirework, 300);
+  }
+
+  /**
+   * =========================================================================
+   * ЛОКАЛЬНАЯ ЗАГРУЗКА СВОЕЙ MP3 ПЕСНИ ДЛЯ ТЕСТА
+   * =========================================================================
+   */
+  function handleLocalMusicUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    const audioEl = document.getElementById('customMusicPlayer');
+    audioEl.src = url;
+    state.hasCustomAudioFile = true;
+
+    // Останавливаем синтезатор, если он уже играл, и запускаем загруженный трек с fade-in
+    stopMusicBoxLoop();
+    state.audioUnlocked = false;
+    unlockAndFadeInMusic();
+
+    document.getElementById('preloaderBubbleText').textContent = `Отличный трек! Включаю «${file.name.slice(0, 22)}...» 🎵`;
+  }
+
+  /**
+   * =========================================================================
+   * ПЛАВНОЕ НАРАСТАНИЕ МУЗЫКИ (FADE-IN) ДЛЯ MP3 ИЛИ МУЗЫКАЛЬНОЙ ШКАТУЛКИ
+   * =========================================================================
+   */
+  function unlockAndFadeInMusic() {
+    state.audioUnlocked = true;
+    state.audioEnabled = true;
+    updateAudioIconUI(true);
+
+    if (state.fadeInterval) clearInterval(state.fadeInterval);
+
+    if (state.hasCustomAudioFile) {
+      const audioEl = document.getElementById('customMusicPlayer');
+      audioEl.volume = 0;
+      audioEl.play().then(() => {
+        const steps = 45;
+        const stepTime = CONFIG.musicFadeDurationMs / steps;
+        const volStep = CONFIG.targetMusicVolume / steps;
+
+        state.fadeInterval = setInterval(() => {
+          if (!state.audioEnabled) {
+            clearInterval(state.fadeInterval);
+            return;
+          }
+          if (audioEl.volume + volStep < CONFIG.targetMusicVolume) {
+            audioEl.volume += volStep;
+          } else {
+            audioEl.volume = CONFIG.targetMusicVolume;
+            clearInterval(state.fadeInterval);
+          }
+        }, stepTime);
+      }).catch(() => {
+        // Если браузер заблокировал MP3, переходим на встроенную мелодию
+        startMusicBoxWithFade();
+      });
+    } else {
+      startMusicBoxWithFade();
+    }
+  }
+
+  function startMusicBoxWithFade() {
+    try {
+      if (!state.audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new AudioContext();
+      }
+      if (state.audioCtx.state === 'suspended') {
+        state.audioCtx.resume();
+      }
+
+      // Плавно поднимаем коэффициент громкости от 0.05 до 1.0 за 4.5 секунды
+      state.musicBoxGainScale = 0.05;
+      const steps = 45;
+      const stepTime = CONFIG.musicFadeDurationMs / steps;
+      state.fadeInterval = setInterval(() => {
+        if (!state.audioEnabled) {
+          clearInterval(state.fadeInterval);
+          return;
+        }
+        if (state.musicBoxGainScale < 1) {
+          state.musicBoxGainScale = Math.min(1, state.musicBoxGainScale + 1 / steps);
+        } else {
+          clearInterval(state.fadeInterval);
+        }
+      }, stepTime);
+
+      // Романтичная нежная мелодия в стиле музыкальной шкатулки / аниме-эндинга
+      const melody = [
+        523.25, 659.25, 783.99, 659.25, // C5 E5 G5 E5
+        440.00, 523.25, 659.25, 523.25, // A4 C5 E5 C5
+        349.23, 440.00, 523.25, 587.33, // F4 A4 C5 D5
+        392.00, 493.88, 587.33, 659.25  // G4 B4 D5 E5
+      ];
+
+      stopMusicBoxLoop();
+      const playNextNote = () => {
+        if (!state.audioEnabled || !state.audioCtx) return;
+        const now = state.audioCtx.currentTime;
+        const freq = melody[state.musicBoxNoteIdx % melody.length];
+        state.musicBoxNoteIdx++;
+
+        const osc = state.audioCtx.createOscillator();
+        const gain = state.audioCtx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        const peakGain = 0.045 * state.musicBoxGainScale;
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, peakGain), now + 0.12);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+
+        osc.connect(gain);
+        gain.connect(state.audioCtx.destination);
+
+        osc.start(now);
+        osc.stop(now + 1.9);
+      };
+
+      playNextNote();
+      state.musicBoxTimer = setInterval(playNextNote, 850);
+    } catch (err) {
+      console.warn('Web Audio API недоступен:', err);
+    }
+  }
+
+  function stopMusicBoxLoop() {
+    if (state.musicBoxTimer) {
+      clearInterval(state.musicBoxTimer);
+      state.musicBoxTimer = null;
+    }
+  }
+
+  function toggleMusicWithFade() {
+    if (state.audioEnabled) {
+      state.audioEnabled = false;
+      updateAudioIconUI(false);
+      if (state.fadeInterval) clearInterval(state.fadeInterval);
+
+      if (state.hasCustomAudioFile) {
+        const audioEl = document.getElementById('customMusicPlayer');
+        audioEl.pause();
+      }
+      stopMusicBoxLoop();
+    } else {
+      unlockAndFadeInMusic();
+    }
+  }
+
+  function updateAudioIconUI(isOn) {
+    const offIcon = document.getElementById('soundOffIcon');
+    const onIcon = document.getElementById('soundOnIcon');
+    if (isOn) {
+      offIcon.classList.add('hidden');
+      onIcon.classList.remove('hidden');
+    } else {
+      offIcon.classList.remove('hidden');
+      onIcon.classList.add('hidden');
+    }
+  }
+
+  /**
+   * =========================================================================
+   * УПРАВЛЕНИЕ ЧИБИ-ПЕРСОНАЖЕМ-ГИДОМ НА ПРОТЯЖЕНИИ ВСЕГО САЙТА
+   * =========================================================================
+   */
+  function updateGuideForScene(sceneNum) {
+    const textEl = document.getElementById('guideText');
+    if (textEl && CONFIG.guideSceneHints[sceneNum]) {
+      textEl.textContent = CONFIG.guideSceneHints[sceneNum];
+    }
+    // Меняем эмоцию чиби-компаньона под атмосферу текущей сцены
+    const sceneEmotion = (CONFIG.guideSceneEmotions && CONFIG.guideSceneEmotions[sceneNum]) || 'normal';
+    setChibiEmotion('guideChibi', sceneEmotion);
+
+    // Автоматически разворачиваем облачко при смене сцены
+    if (state.guideCollapsed) {
+      toggleGuideBubble();
+    }
+  }
+
+  function pokeGuideChibi() {
+    const quotes = CONFIG.guidePokeQuotes;
+    const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+    document.getElementById('guideText').textContent = randomQuote;
+
+    triggerChibiJump('guideChibiHost', 'guideChibiSparkler');
+    setChibiEmotion('guideChibi', 'blush');
+
+    if (state.guideCollapsed) {
+      toggleGuideBubble();
+    }
+  }
+
+  function pokeGuideChibi() {
+    const quotes = CONFIG.guidePokeQuotes;
+    const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+    document.getElementById('guideText').textContent = randomQuote;
+    if (state.guideCollapsed) {
+      toggleGuideBubble();
+    }
+  }
+
+  function toggleGuideBubble() {
+    const textEl = document.getElementById('guideText');
+    const hintEl = document.getElementById('guideToggleHint');
+    state.guideCollapsed = !state.guideCollapsed;
+
+    if (state.guideCollapsed) {
+      textEl.classList.add('hidden');
+      hintEl.textContent = 'показать подсказку';
+    } else {
+      textEl.classList.remove('hidden');
+      hintEl.textContent = 'свернуть';
+    }
+  }
+
+  /**
+   * =========================================================================
+   * НАВИГАЦИЯ МЕЖДУ СЦЕНАМИ
+   * =========================================================================
+   */
+  function startStory() {
+    if (!state.audioUnlocked) {
+      unlockAndFadeInMusic();
+    }
+    goToScene(2);
+    setTimeout(() => launchManualFirework(), 500);
+  }
+
+  function goToScene(sceneNumber) {
+    const prevEl = document.getElementById(`scene-${state.currentScene}`);
+    if (prevEl) {
+      prevEl.classList.remove('active');
+    }
+
+    state.currentScene = sceneNumber;
+    const nextEl = document.getElementById(`scene-${sceneNumber}`);
+    if (nextEl) {
+      nextEl.classList.add('active');
+    }
+
+    document.getElementById('sceneTitleLabel').textContent = SCENE_NAMES[sceneNumber] || '';
+    document.getElementById('stepCounter').textContent = `${sceneNumber} / 5`;
+    document.getElementById('progressBar').style.width = `${sceneNumber * 20}%`;
+
+    updateGuideForScene(sceneNumber);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    if (sceneNumber === 4) {
+      startCallTimer();
+      renderDialogueNode('start');
+    } else {
+      stopCallTimer();
+    }
+
+    if (sceneNumber === 5) {
+      setTimeout(initFogCanvas, 100);
+    }
+  }
+
+  /**
+   * =========================================================================
+   * ЗАГРУЗКА И ПРЕДПРОСМОТР СВОИХ ВИДЕО (MP4 / WEBM)
+   * =========================================================================
+   */
+  function handleLocalVideoUpload(event, slotIndex) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const objectUrl = URL.createObjectURL(file);
+    applyVideoSource(slotIndex, objectUrl);
+  }
+
+  function applyVideoSource(slotIndex, url) {
+    const videoEl = document.getElementById(`video${slotIndex}Player`);
+    const placeholderEl = document.getElementById(`video${slotIndex}Placeholder`);
+    const replaceBtn = document.getElementById(`video${slotIndex}ReplaceBtn`);
+
+    if (videoEl && placeholderEl) {
+      videoEl.src = url;
+      videoEl.classList.remove('hidden');
+      placeholderEl.classList.add('hidden');
+      if (replaceBtn) replaceBtn.classList.remove('hidden');
+      videoEl.play().catch(() => {});
+    }
+  }
+
+  /**
+   * =========================================================================
+   * ФОНОВЫЙ CANVAS: ПАРЯЩИЕ ФОНАРИКИ, ИСКРЫ ЗАГРУЗКИ И САЛЮТЫ
+   * =========================================================================
+   */
+  const bgParticles = [];
+  const fireworkSparks = [];
+  let bgCanvas, bgCtx;
+
+  function initBackgroundCanvas() {
+    bgCanvas = document.getElementById('bgCanvas');
+    bgCtx = bgCanvas.getContext('2d');
+
+    function resizeBg() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+    }
+    resizeBg();
+    window.addEventListener('resize', resizeBg);
+
+    for (let i = 0; i < 28; i++) {
+      bgParticles.push({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: Math.random() * 2.5 + 1,
+        speedY: -(Math.random() * 0.35 + 0.12),
+        drift: (Math.random() - 0.5) * 0.3,
+        color: Math.random() > 0.35 ? '#FFB86C' : '#FF6B8B',
+        alpha: Math.random() * 0.6 + 0.2
+      });
+    }
+
+    document.addEventListener('pointerdown', (e) => {
+      if (state.currentScene === 2 && !e.target.closest('button') && !e.target.closest('label')) {
+        createFireworkBurst(e.clientX, e.clientY);
+      }
+    });
+
+    requestAnimationFrame(animateBackground);
+  }
+
+  function createMiniSparks(x, y) {
+    const palette = ['#FFB86C', '#FF6B8B', '#FFF8F0'];
+    for (let i = 0; i < 16; i++) {
+      const angle = (Math.PI * 2 * i) / 16;
+      const speed = Math.random() * 2.5 + 1;
+      fireworkSparks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1,
+        alpha: 1,
+        color: palette[i % palette.length],
+        size: Math.random() * 2 + 1
+      });
+    }
+  }
+
+  function launchManualFirework() {
+    const x = window.innerWidth * (0.2 + Math.random() * 0.6);
+    const y = window.innerHeight * (0.15 + Math.random() * 0.35);
+    createFireworkBurst(x, y);
+    if (state.currentScene === 2) {
+      setChibiEmotion('guideChibi', 'excited');
+    }
+  }
+
+  function createFireworkBurst(x, y) {
+    const palette = ['#FFB86C', '#FF6B8B', '#FFF8F0', '#7DD3FC', '#C084FC'];
+    const color1 = palette[Math.floor(Math.random() * palette.length)];
+    const color2 = palette[Math.floor(Math.random() * palette.length)];
+    const count = 42;
+
+    for (let i = 0; i < count; i++) {
+      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+      const speed = Math.random() * 4.2 + 1.4;
+      fireworkSparks.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.8,
+        alpha: 1,
+        color: i % 2 === 0 ? color1 : color2,
+        size: Math.random() * 2.4 + 1.2
+      });
+    }
+  }
+
+  function animateBackground() {
+    bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+    for (const p of bgParticles) {
+      p.y += p.speedY;
+      p.x += p.drift;
+      if (p.y < -10) {
+        p.y = bgCanvas.height + 10;
+        p.x = Math.random() * bgCanvas.width;
+      }
+      bgCtx.beginPath();
+      bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      bgCtx.fillStyle = p.color;
+      bgCtx.globalAlpha = p.alpha;
+      bgCtx.shadowBlur = 10;
+      bgCtx.shadowColor = p.color;
+      bgCtx.fill();
+    }
+
+    for (let i = fireworkSparks.length - 1; i >= 0; i--) {
+      const s = fireworkSparks[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.055;
+      s.vx *= 0.98;
+      s.alpha -= 0.018;
+
+      if (s.alpha <= 0) {
+        fireworkSparks.splice(i, 1);
+        continue;
+      }
+
+      bgCtx.beginPath();
+      bgCtx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+      bgCtx.fillStyle = s.color;
+      bgCtx.globalAlpha = s.alpha;
+      bgCtx.shadowBlur = 12;
+      bgCtx.shadowColor = s.color;
+      bgCtx.fill();
+    }
+
+    bgCtx.globalAlpha = 1;
+    bgCtx.shadowBlur = 0;
+    requestAnimationFrame(animateBackground);
+  }
+
+  /**
+   * =========================================================================
+   * СЦЕНА 2: ЛАВКА ПРЕДСКАЗАНИЙ (ОМИКУДЗИ) И УГОЩЕНИЯ
+   * =========================================================================
+   */
+  function drawOmikuji() {
+    const box = document.getElementById('omikujiBox');
+    const resultEl = document.getElementById('omikujiResult');
+
+    box.classList.remove('shake-anim');
+    void box.offsetWidth;
+    box.classList.add('shake-anim');
+
+    const list = CONFIG.omikujiPredictions;
+    const randomText = list[Math.floor(Math.random() * list.length)];
+
+    setTimeout(() => {
+      resultEl.textContent = randomText;
+      resultEl.classList.remove('hidden');
+    }, 300);
+  }
+
+  function selectTreat(treatKey) {
+    const commentEl = document.getElementById('treatComment');
+    commentEl.textContent = CONFIG.treatComments[treatKey] || '';
+    commentEl.classList.remove('hidden');
+  }
+
+  /**
+   * =========================================================================
+   * СЦЕНА 3: ВХОДЯЩИЙ ЗВОНОК
+   * =========================================================================
+   */
+  function handleDeclineAttempt() {
+    const btn = document.getElementById('declineCallBtn');
+    const jokeText = document.getElementById('declineJokeText');
+    state.declineCount++;
+
+    const offsetX = (Math.random() > 0.5 ? 1 : -1) * (25 + Math.random() * 35);
+    const offsetY = -(15 + Math.random() * 30);
+    btn.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+
+    jokeText.style.opacity = '1';
+    if (state.declineCount > 2) {
+      jokeText.textContent = 'Ну пожалуйста, нажми зелёную трубочку! 🥺❤️';
+    }
+  }
+
+  function answerCall() {
+    goToScene(4);
+  }
+
+  /**
+   * =========================================================================
+   * СЦЕНА 4: ТАЙМЕР ЗВОНКА И ВИЗУАЛЬНАЯ НОВЕЛЛА
+   * =========================================================================
+   */
+  function startCallTimer() {
+    stopCallTimer();
+    state.callSeconds = 1;
+    const timerEl = document.getElementById('callTimer');
+    state.callTimerInterval = setInterval(() => {
+      state.callSeconds++;
+      const mins = String(Math.floor(state.callSeconds / 60)).padStart(2, '0');
+      const secs = String(state.callSeconds % 60).padStart(2, '0');
+      timerEl.textContent = `${mins}:${secs}`;
+    }, 1000);
+  }
+
+  function stopCallTimer() {
+    if (state.callTimerInterval) {
+      clearInterval(state.callTimerInterval);
+      state.callTimerInterval = null;
+    }
+  }
+
+  function renderDialogueNode(nodeKey) {
+    if (nodeKey === 'toFinale') {
+      goToScene(5);
+      return;
+    }
+
+    const node = CONFIG.dialogue[nodeKey];
+    if (!node) return;
+
+    const textEl = document.getElementById('vnDialogueText');
+    const choicesEl = document.getElementById('vnChoicesContainer');
+    choicesEl.innerHTML = '';
+
+    if (state.typewriterTimer) clearInterval(state.typewriterTimer);
+    textEl.textContent = '';
+    let index = 0;
+
+    state.typewriterTimer = setInterval(() => {
+      textEl.textContent += node.text.charAt(index);
+      index++;
+      if (index >= node.text.length) {
+        clearInterval(state.typewriterTimer);
+        renderChoiceButtons(node.choices, choicesEl);
+      }
+    }, 24);
+  }
+
+  function renderChoiceButtons(choices, container) {
+    choices.forEach((choice) => {
+      const btn = document.createElement('button');
+      btn.className = 'w-full text-left px-4 py-3 rounded-2xl bg-night/85 hover:bg-amberGlow/20 border border-amberGlow/35 text-xs sm:text-sm text-creamText font-medium transition active:scale-[0.98] flex items-center justify-between gap-2';
+      btn.innerHTML = `<span>${choice.label}</span><span class="text-amberGlow">→</span>`;
+      btn.onclick = () => renderDialogueNode(choice.next);
+      container.appendChild(btn);
+    });
+  }
+
+  /**
+   * =========================================================================
+   * СЦЕНА 5: ЗАПОТЕВШЕЕ СТЕКЛО (CANVAS) И ГАЧА-АВТОМАТ КУПОНОВ
+   * =========================================================================
+   */
+  function initFogCanvas() {
+    const canvas = document.getElementById('fogCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, 'rgba(205, 220, 245, 0.92)');
+    grad.addColorStop(1, 'rgba(175, 195, 230, 0.94)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = '#151D3B';
+    ctx.font = '600 15px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Протри меня пальцем ✨', canvas.width / 2, canvas.height / 2);
+
+    let isDrawing = false;
+
+    function scratch(clientX, clientY) {
+      const bounds = canvas.getBoundingClientRect();
+      const x = clientX - bounds.left;
+      const y = clientY - bounds.top;
+
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.beginPath();
+      ctx.arc(x, y, 26, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isDrawing = true;
+      scratch(e.clientX, e.clientY);
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      scratch(e.clientX, e.clientY);
+    });
+    window.addEventListener('pointerup', () => {
+      isDrawing = false;
+    });
+  }
+
+  function showFinalGacha() {
+    document.getElementById('foggyGlassSection').classList.add('hidden');
+    document.getElementById('finalGachaSection').classList.remove('hidden');
+
+    const allFound = state.collectedFireflies.every(Boolean);
+    if (allFound) {
+      document.getElementById('allFirefliesBonus').classList.remove('hidden');
+    }
+    launchManualFirework();
+  }
+
+  function spinGacha() {
+    const capsule = document.getElementById('gachaCapsule');
+    const couponCard = document.getElementById('couponCard');
+    const copyBtn = document.getElementById('copyChoiceBtn');
+
+    capsule.classList.remove('capsule-spin');
+    void capsule.offsetWidth;
+    capsule.classList.add('capsule-spin');
+
+    const list = CONFIG.coupons;
+    const chosen = list[Math.floor(Math.random() * list.length)];
+    state.selectedCoupon = chosen;
+
+    setTimeout(() => {
+      document.getElementById('couponTitle').textContent = chosen.title;
+      document.getElementById('couponDesc').textContent = chosen.desc;
+      couponCard.classList.remove('hidden');
+      copyBtn.classList.remove('hidden');
+      setChibiEmotion('guideChibi', 'excited');
+      triggerChibiJump('guideChibiHost', 'guideChibiSparkler');
+      document.getElementById('guideText').textContent = 'Ого, какой крутой купон выпал! Обязательно скопируй его! 🎉❤️';
+      launchManualFirework();
+      setTimeout(launchManualFirework, 250);
+    }, 450);
+  }
+
+  function copyCouponToClipboard() {
+    if (!state.selectedCoupon) return;
+    const textToCopy = `Я прошла твою открытку-новеллу! Мой выигрышный купон: «${state.selectedCoupon.title}» ❤️`;
+
+    const tempInput = document.createElement('textarea');
+    tempInput.value = textToCopy;
+    document.body.appendChild(tempInput);
+    tempInput.select();
+    document.execCommand('copy');
+    document.body.removeChild(tempInput);
+
+    const feedback = document.getElementById('copyFeedback');
+    feedback.classList.remove('hidden');
+  }
+
+  /**
+   * =========================================================================
+   * СИСТЕМА СВЕТЛЯЧКОВ-ВОСПОМИНАНИЙ (0 / 4)
+   * =========================================================================
+   */
+  function collectFirefly(index) {
+    if (!state.collectedFireflies[index]) {
+      state.collectedFireflies[index] = true;
+      const btn = document.getElementById(`firefly-${index}`);
+      if (btn) {
+        btn.classList.add('opacity-35', 'scale-75');
+      }
+      updateFireflyCounter();
+    }
+
+    const mem = CONFIG.memories[index];
+    document.getElementById('memoryBadge').textContent = `Светлячок #${index + 1}`;
+    document.getElementById('memoryTitle').textContent = mem.title;
+    document.getElementById('memoryBody').textContent = mem.body;
+
+    const modal = document.getElementById('memoryModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeMemoryModal() {
+    const modal = document.getElementById('memoryModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function updateFireflyCounter() {
+    const count = state.collectedFireflies.filter(Boolean).length;
+    document.getElementById('fireflyCounter').textContent = `${count} / 4`;
+  }
+
+  function openMemoriesHub() {
+    const container = document.getElementById('memoriesListContainer');
+    container.innerHTML = '';
+
+    CONFIG.memories.forEach((mem, idx) => {
+      const unlocked = state.collectedFireflies[idx];
+      const card = document.createElement('div');
+      card.className = `p-3.5 rounded-2xl border ${unlocked ? 'bg-night/90 border-amberGlow/40' : 'bg-night/40 border-creamText/10 opacity-60'}`;
+      card.innerHTML = unlocked
+        ? `<div class="text-xs font-bold text-amberGlow mb-1">✦ ${mem.title}</div><p class="text-xs text-creamText/85 leading-relaxed">${mem.body}</p>`
+        : `<div class="text-xs font-semibold text-creamText/50">🔒 Светлячок #${idx + 1} ещё прячется на одной из сцен</div>`;
+      container.appendChild(card);
+    });
+
+    const modal = document.getElementById('memoriesHubModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  function closeMemoriesHub() {
+    const modal = document.getElementById('memoriesHubModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+</script>
+</body>
+</html>
