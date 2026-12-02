@@ -1303,6 +1303,8 @@
     hasCustomAudioFile: false,
     fadeInterval: null,
     audioCtx: null,
+    musicSourceNode: null,
+    musicGainNode: null,
     musicBoxTimer: null,
     musicBoxNoteIdx: 0,
     musicBoxGainScale: 0.05,
@@ -2002,6 +2004,25 @@
       state.audioCtx.resume().catch(() => {});
     }
     return state.audioCtx;
+  }
+
+  function setupMusicGainNode() {
+    if (state.musicGainNode) return state.musicGainNode;
+    const ctx = ensureAudioContext();
+    const musicEl = document.getElementById('customMusicPlayer');
+    if (!ctx || !musicEl) return null;
+
+    try {
+      state.musicSourceNode = ctx.createMediaElementSource(musicEl);
+      state.musicGainNode = ctx.createGain();
+      state.musicGainNode.gain.value = CONFIG.targetMusicVolume;
+
+      state.musicSourceNode.connect(state.musicGainNode);
+      state.musicGainNode.connect(ctx.destination);
+      return state.musicGainNode;
+    } catch (e) {
+      return null;
+    }
   }
 
   function playSnowCrunch(intensity = 1) {
@@ -3087,33 +3108,25 @@
     updateAudioIconUI(true);
     startWinterWindAmbience();
 
-    if (state.fadeInterval) clearInterval(state.fadeInterval);
-
     if (state.hasCustomAudioFile) {
       const audioEl = document.getElementById('customMusicPlayer');
-      audioEl.volume = 0;
-      audioEl.play().then(() => {
-        const steps = 45;
-        const stepTime = CONFIG.musicFadeDurationMs / steps;
-        const volStep = CONFIG.targetMusicVolume / steps;
+      const gainNode = setupMusicGainNode();
 
-        state.fadeInterval = setInterval(() => {
-          if (!state.audioEnabled) {
-            clearInterval(state.fadeInterval);
-            return;
-          }
-          if (audioEl.volume + volStep < CONFIG.targetMusicVolume) {
-            audioEl.volume += volStep;
-          } else {
-            audioEl.volume = CONFIG.targetMusicVolume;
-            clearInterval(state.fadeInterval);
-          }
-        }, stepTime);
-      }).catch(() => {
-        startMusicBoxWithFade();
-      });
-    } else {
-      startMusicBoxWithFade();
+      if (gainNode && state.audioCtx) {
+        audioEl.volume = 1.0; // Для GainNode исходный тег должен быть на максимуме
+        const now = state.audioCtx.currentTime;
+        gainNode.gain.cancelScheduledValues(now);
+        gainNode.gain.setValueAtTime(0.0001, now);
+        gainNode.gain.linearRampToValueAtTime(
+          CONFIG.targetMusicVolume,
+          now + CONFIG.musicFadeDurationMs / 1000
+        );
+        audioEl.play().catch(() => startMusicBoxWithFade());
+      } else {
+        // Резервный вариант, если Web Audio недоступен
+        audioEl.volume = CONFIG.targetMusicVolume;
+        audioEl.play().catch(() => startMusicBoxWithFade());
+      }
     }
   }
 
@@ -4173,25 +4186,27 @@
 
   function setBackgroundMusicDucking(isSpeaking) {
     state.isVoiceSpeaking = isSpeaking;
-    if (state.hasCustomAudioFile) {
-      const musicEl = document.getElementById('customMusicPlayer');
-      if (musicEl && state.audioEnabled) {
-        // Проверяем, открыт ли сайт с телефона/планшета (где Apple блокирует .volume)
-        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    if (!state.hasCustomAudioFile) return;
 
-        if (isSpeaking) {
-          if (isMobile) {
-            musicEl.pause(); // На телефоне ставим фон на паузу, чтобы не перебивал голос
-          } else {
-            musicEl.volume = CONFIG.targetMusicVolume * 0.22; // На ПК плавно приглушаем
-          }
-        } else {
-          musicEl.volume = CONFIG.targetMusicVolume;
-          if (musicEl.paused) {
-            musicEl.play().catch(() => {}); // Возвращаем музыку после окончания озвучки
-          }
-        }
-      }
+    const musicEl = document.getElementById('customMusicPlayer');
+    if (!musicEl || !state.audioEnabled) return;
+
+    if (musicEl.paused && !isSpeaking) {
+      musicEl.play().catch(() => {});
+    }
+
+    const gainNode = setupMusicGainNode();
+    if (gainNode && state.audioCtx) {
+      const now = state.audioCtx.currentTime;
+      const targetVol = isSpeaking
+        ? CONFIG.targetMusicVolume * 0.18 // Приглушаем до 18% на время речи
+        : CONFIG.targetMusicVolume;       // Возвращаем полную фоновую громкость
+
+      gainNode.gain.cancelScheduledValues(now);
+      gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+      gainNode.gain.linearRampToValueAtTime(targetVol, now + 0.35); // Плавный переход за 0.35 сек
+    } else {
+      musicEl.volume = isSpeaking ? CONFIG.targetMusicVolume * 0.18 : CONFIG.targetMusicVolume;
     }
   }
 
