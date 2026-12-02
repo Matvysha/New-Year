@@ -1023,7 +1023,7 @@
     video3Url: '',
     targetMusicVolume: 0.04,
     musicFadeDurationMs: 4500,
-    enableRobotFallback: true, // true = если свой аудиофайл не прикреплён, текст озвучивается голосом браузера
+    enableRobotFallback: false, // true = если свой аудиофайл не прикреплён, текст озвучивается голосом браузера
 
     // Опциональные пути к заранее записанным аудиофайлам озвучки (например: './voice/scene1.ogg')
     voiceNarration: {
@@ -1442,6 +1442,7 @@
       player.volume = 1.0;
       player.onplay = () => setBackgroundMusicDucking(true);
       player.onended = () => setBackgroundMusicDucking(false);
+      player.onpause = () => setBackgroundMusicDucking(false);
       player.onerror = () => {
         setBackgroundMusicDucking(false);
         if (CONFIG.enableRobotFallback) {
@@ -4175,7 +4176,14 @@
     if (state.hasCustomAudioFile) {
       const musicEl = document.getElementById('customMusicPlayer');
       if (musicEl && state.audioEnabled) {
-        musicEl.volume = isSpeaking ? CONFIG.targetMusicVolume * 0.22 : CONFIG.targetMusicVolume;
+        if (isSpeaking) {
+          musicEl.volume = CONFIG.targetMusicVolume * 0.22;
+        } else {
+          musicEl.volume = CONFIG.targetMusicVolume;
+          if (musicEl.paused) {
+            musicEl.play().catch(() => {});
+          }
+        }
       }
     }
   }
@@ -4213,6 +4221,7 @@
       voicePlayer.volume = 1.0;
       voicePlayer.onplay = startSpeakingUI;
       voicePlayer.onended = finishSpeech;
+      voicePlayer.onpause = finishSpeech;
       voicePlayer.onerror = () => {
         if (CONFIG.enableRobotFallback && fallbackText) {
           startSpeakingUI();
