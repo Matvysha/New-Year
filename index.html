@@ -4176,12 +4176,19 @@
     if (state.hasCustomAudioFile) {
       const musicEl = document.getElementById('customMusicPlayer');
       if (musicEl && state.audioEnabled) {
+        // Проверяем, открыт ли сайт с телефона/планшета (где Apple блокирует .volume)
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
         if (isSpeaking) {
-          musicEl.volume = CONFIG.targetMusicVolume * 0.22;
+          if (isMobile) {
+            musicEl.pause(); // На телефоне ставим фон на паузу, чтобы не перебивал голос
+          } else {
+            musicEl.volume = CONFIG.targetMusicVolume * 0.22; // На ПК плавно приглушаем
+          }
         } else {
           musicEl.volume = CONFIG.targetMusicVolume;
           if (musicEl.paused) {
-            musicEl.play().catch(() => {});
+            musicEl.play().catch(() => {}); // Возвращаем музыку после окончания озвучки
           }
         }
       }
